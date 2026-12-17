@@ -1,0 +1,24 @@
+# CALYVERNE Property Brief
+
+- Working title:
+- Property ID:
+- Status: concept / development / pilot / active / paused / retired
+- Content lane:
+- Audience:
+- Audience need, curiosity, or emotional promise:
+- Format / length / cadence:
+- Language / territory:
+- Logline:
+- Differentiation:
+- Creative references (analysis only; no copied protected expression):
+- Originality and similarity notes:
+- Rights owner(s):
+- Contributors and agreement status:
+- Third-party assets:
+- AI tools / model versions / terms:
+- Human creative contributions:
+- Intended platforms:
+- Monetization and license plan:
+- Risks / unresolved questions:
+- Greenlight decision and date:
+- Revision history:
