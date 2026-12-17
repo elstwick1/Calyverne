@@ -1,25 +1,155 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import {
+  AlertTriangle, Archive, ArrowUpRight, BarChart3, Box, Check, CheckCircle2, ChevronRight,
+  CircleDashed, CircleDot, Clock3, ExternalLink, FileText, Film, Images, Layers3, LayoutDashboard,
+  ListChecks, LockKeyhole, Loader2, Menu, MoreHorizontal, Play, Plus, RadioTower, RefreshCw,
+  Save, ScrollText, Send, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, UserRound, Workflow, X,
+} from "lucide-react";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
-export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+type View = "overview" | "shots" | "assets" | "orchestration" | "qa" | "audience";
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
-    </div>
-  );
+const navItems: { id: View; label: string; icon: typeof LayoutDashboard; meta?: string }[] = [
+  { id: "overview", label: "Production hub", icon: LayoutDashboard },
+  { id: "shots", label: "Shot board", icon: Film, meta: "08" },
+  { id: "assets", label: "Asset canon", icon: Images, meta: "04" },
+  { id: "orchestration", label: "Orchestration", icon: Workflow, meta: "03" },
+  { id: "qa", label: "QA & release", icon: ShieldCheck, meta: "04" },
+  { id: "audience", label: "Audience loop", icon: BarChart3 },
+];
+
+const stageItems = ["Idea", "Brief", "Development", "Preproduction", "In production", "Assembly", "QA", "Release"];
+
+function cn(...classes: Array<string | false | null | undefined>) { return classes.filter(Boolean).join(" "); }
+function titleCase(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, char => char.toUpperCase()); }
+function shortDate(value: string | Date | null | undefined) { if (!value) return "—"; return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(value)); }
+function seconds(value: number) { return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`; }
+
+function StatusChip({ value, tone }: { value: string; tone?: "brass" | "green" | "red" | "muted" }) {
+  const resolved = tone ?? (value.includes("approved") || value.includes("pass") || value === "recorded" || value === "commercial_allowed" ? "green" : value.includes("hold") || value.includes("blocked") || value.includes("required") || value.includes("fail") ? "red" : value.includes("review") || value.includes("queued") || value.includes("human") ? "brass" : "muted");
+  return <span className={cn("status-chip", `status-${resolved}`)}><span className="status-dot" />{titleCase(value)}</span>;
 }
+
+function SectionHeader({ eyebrow, title, action, onAction }: { eyebrow: string; title: string; action?: string; onAction?: () => void }) {
+  return <div className="section-head"><div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2></div>{action && <button className="ghost-button" onClick={onAction}><Plus size={15} />{action}</button>}</div>;
+}
+
+function Metric({ label, value, detail, accent }: { label: string; value: string; detail: string; accent?: boolean }) {
+  return <div className={cn("metric-card", accent && "metric-accent")}><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-detail">{detail}</div></div>;
+}
+
+function ProgressRail({ completed }: { completed: number }) {
+  return <div className="stage-rail">{stageItems.map((stage, index) => <div key={stage} className={cn("stage", index < completed && "stage-done", index === completed && "stage-current")}><div className="stage-node">{index < completed ? <Check size={12} /> : index + 1}</div><span>{stage}</span></div>)}</div>;
+}
+
+function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
+  return <div className="empty-state"><CircleDashed size={20} /><strong>{title}</strong><p>{body}</p>{action}</div>;
+}
+
+function Overview({ data, setView, onRefresh }: { data: any; setView: (view: View) => void; onRefresh: () => void }) {
+  const project = data.projects[0];
+  const episode = data.episodes[0];
+  const shots = data.shots.filter((shot: any) => shot.episodeId === episode?.id);
+  const currentShot = shots.find((shot: any) => shot.status === "creative_review") ?? shots.find((shot: any) => shot.status === "generated") ?? shots[0];
+  const approvedShots = shots.filter((shot: any) => ["approved", "assembly_ready", "assembled", "final_review", "released"].includes(shot.status)).length;
+  const readyPercent = shots.length ? Math.round((approvedShots / shots.length) * 100) : 0;
+  return <>
+    <div className="hero-panel">
+      <div className="hero-copy"><div className="eyebrow brass-text">Pilot workspace · Season 01 / Episode 01</div><h1>{episode?.title ?? "The Lantern That Remembered"}</h1><p>{project?.logline}</p><div className="hero-tags"><StatusChip value={project?.status ?? "preproduction"} tone="brass" /><span className="plain-tag"><Clock3 size={13} />01:00 target runtime</span><span className="plain-tag"><UserRound size={13} />Mira · Orin · Nox</span></div></div>
+      <div className="hero-side"><div className="hero-mark"><CircleDot size={30} strokeWidth={1.2} /><span>LL</span></div><div><div className="eyebrow">Production note</div><p>“A future memory is not a promise. It is a question.”</p></div></div>
+    </div>
+    <div className="metric-grid"><Metric label="Shot coverage" value={`${approvedShots}/${shots.length}`} detail={`${readyPercent}% cleared for assembly`} accent /><Metric label="Asset canon" value={`${data.assets.length}`} detail="versions with traceable origin" /><Metric label="Open gates" value={`${data.approvals.filter((item: any) => item.decision !== "approved").length}`} detail="human decisions outstanding" /><Metric label="Demo queue" value={`${data.jobs.length}`} detail="mock jobs · no media generated" /></div>
+    <div className="content-grid overview-grid">
+      <section className="panel span-2"><SectionHeader eyebrow="Workflow state machine" title="Keep the story in frame" action="Open shot board" onAction={() => setView("shots")} /><ProgressRail completed={4} /><div className="rail-note"><div><span className="signal-dot" />Episode is in preproduction</div><span>Assembly stays blocked until creative + rights gates pass.</span></div></section>
+      <section className="panel current-desk"><SectionHeader eyebrow="Current desk" title="Review S04" /><div className="desk-card"><div className="timecode">00:15—00:25</div><h3>{currentShot?.action ?? "The future memory turns toward Mira."}</h3><p>{currentShot?.dialogue ?? "MIRA: That memory is ahead of us."}</p><div className="desk-meta"><StatusChip value={currentShot?.status ?? "creative_review"} /><span>AI QA advisory only</span></div><button className="brass-button full" onClick={() => setView("shots")}>Review shot <ChevronRight size={15} /></button></div></section>
+      <section className="panel span-2"><SectionHeader eyebrow="Recent activity" title="The production trail" action="Refresh" onAction={onRefresh} /><div className="activity-list">{data.jobs.slice(0, 3).map((job: any, index: number) => <div className="activity-row" key={job.id}><div className="activity-icon"><RadioTower size={15} /></div><div className="activity-copy"><strong>{job.demo ? "Demo provider job queued" : "Provider job updated"}</strong><span>{job.provider} · fixture-v1 · shot ID {job.shotId}</span></div><StatusChip value={job.status} /><span className="activity-time">{index === 0 ? "just now" : `${index * 7}m ago`}</span></div>)}{data.jobs.length === 0 && <EmptyState title="No jobs yet" body="Queue a clearly labeled demo operation from the shot board." />}</div></section>
+      <section className="panel"><SectionHeader eyebrow="Release posture" title="Human gates" /><div className="gate-stack">{data.approvals.slice(0, 4).map((approval: any) => <div className="gate-row" key={approval.id}><div className={cn("gate-icon", approval.decision === "approved" && "gate-approved")} >{approval.decision === "approved" ? <Check size={14} /> : <LockKeyhole size={13} />}</div><div><strong>{titleCase(approval.gate)}</strong><span>{approval.reviewer}</span></div><StatusChip value={approval.decision} /></div>)}</div></section>
+    </div>
+  </>;
+}
+
+function ShotsView({ data, setView, invalidate }: { data: any; setView: (view: View) => void; invalidate: () => void }) {
+  const [filter, setFilter] = useState("all");
+  const [showForm, setShowForm] = useState(false);
+  const episode = data.episodes[0];
+  const [newShot, setNewShot] = useState({ shotCode: "S09", shotOrder: data.shots.length + 1, durationSeconds: 5, shotType: "Close-up", cameraMotion: "hold", action: "New shot action", visualMode: "illustrated still + camera motion", providerPreference: "mock-studio" });
+  const utils = trpc.useUtils();
+  const statusMutation = trpc.production.updateShotStatus.useMutation({ onSuccess: () => { toast.success("Shot state updated"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const jobMutation = trpc.production.queueDemoJob.useMutation({ onSuccess: () => { toast.success("Demo job queued — no media was generated"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const createMutation = trpc.production.createShot.useMutation({ onSuccess: () => { toast.success("Shot record created"); setShowForm(false); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const deleteMutation = trpc.production.deleteShot.useMutation({ onSuccess: () => { toast.success("Shot deleted"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const visibleShots = data.shots.filter((shot: any) => filter === "all" || shot.status === filter);
+  const nextAction: Record<string, string> = { planned: "prompt_ready", prompt_ready: "reference_ready", reference_ready: "generation_queued", generated: "technical_check", technical_check: "creative_review", creative_review: "approved", approved: "assembly_ready", assembly_ready: "assembled", assembled: "final_review", final_review: "released", needs_revision: "prompt_ready", failed: "generation_queued", blocked: "planned", rights_hold: "creative_review" };
+  return <>
+    <div className="view-intro"><div><div className="eyebrow">Shot-first production contract</div><h1>Shot board</h1><p>Episode 01 · {episode?.title} · 8 shots / {seconds(data.shots.reduce((total: number, shot: any) => total + shot.durationSeconds, 0))} planned</p></div><div className="intro-actions"><button className="ghost-button" onClick={() => setView("orchestration")}><Workflow size={15} />Orchestration</button><button className="brass-button" onClick={() => setShowForm(value => !value)}><Plus size={15} />Add shot</button></div></div>
+    <div className="filter-row">{["all", "planned", "creative_review", "generated", "approved", "needs_revision"].map(item => <button key={item} className={cn("filter-pill", filter === item && "filter-active")} onClick={() => setFilter(item)}>{item === "all" ? "All shots" : titleCase(item)}<span>{item === "all" ? data.shots.length : data.shots.filter((shot: any) => shot.status === item).length}</span></button>)}</div>
+    {showForm && <div className="inline-form panel"><div className="form-head"><div><div className="eyebrow">New shot record</div><h3>Keep it renderable</h3></div><button className="icon-button" onClick={() => setShowForm(false)}><X size={16} /></button></div><div className="form-grid"><label>Shot code<input value={newShot.shotCode} onChange={event => setNewShot({ ...newShot, shotCode: event.target.value })} /></label><label>Order<input type="number" value={newShot.shotOrder} onChange={event => setNewShot({ ...newShot, shotOrder: Number(event.target.value) })} /></label><label>Duration (sec)<input type="number" value={newShot.durationSeconds} onChange={event => setNewShot({ ...newShot, durationSeconds: Number(event.target.value) })} /></label><label>Shot type<input value={newShot.shotType} onChange={event => setNewShot({ ...newShot, shotType: event.target.value })} /></label><label className="wide">Action<textarea value={newShot.action} onChange={event => setNewShot({ ...newShot, action: event.target.value })} /></label></div><div className="form-footer"><span>Provider defaults to <b>mock-studio</b> (demo only).</span><button className="brass-button" onClick={() => episode && createMutation.mutate({ ...newShot, episodeId: episode.id, status: "planned", visualMode: newShot.visualMode, cameraMotion: newShot.cameraMotion })}>{createMutation.isPending ? <Loader2 className="spin" size={15} /> : <Save size={15} />}Create shot</button></div></div>}
+    <div className="shot-list">{visibleShots.map((shot: any) => <div className="shot-card" key={shot.id}><div className="shot-index"><span>{shot.shotCode}</span><small>{seconds(shot.durationSeconds)}</small></div><div className="shot-main"><div className="shot-heading"><div><span className="eyebrow">{shot.shotType} · {shot.cameraMotion}</span><h3>{shot.action}</h3></div><StatusChip value={shot.status} /></div><div className="shot-detail-row"><span><ScrollText size={13} />{shot.dialogue || "No dialogue cue"}</span><span><Layers3 size={13} />{shot.visualMode}</span><span><Box size={13} />{shot.providerPreference}</span></div><div className="shot-actions">{nextAction[shot.status] && <button className="text-button" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: shot.id, status: nextAction[shot.status], reviewNotes: "Advanced from shot board." })}>Advance to {titleCase(nextAction[shot.status])}<ChevronRight size={14} /></button>}<button className="text-button brass-link" onClick={() => jobMutation.mutate({ shotId: shot.id })}><Play size={13} />Queue demo job</button><button className="icon-button subtle" aria-label="Delete shot" onClick={() => deleteMutation.mutate({ id: shot.id })}><Trash2 size={14} /></button></div></div></div>)}</div>
+  </>;
+}
+
+function AssetsView({ data, setView }: { data: any; setView: (view: View) => void }) {
+  const [showForm, setShowForm] = useState(false);
+  const project = data.projects[0]; const episode = data.episodes[0]; const utils = trpc.useUtils();
+  const createMutation = trpc.production.createAsset.useMutation({ onSuccess: () => { toast.success("Asset version recorded"); setShowForm(false); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const updateMutation = trpc.production.updateAsset.useMutation({ onSuccess: () => { toast.success("Asset review state updated"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const deleteMutation = trpc.production.deleteAsset.useMutation({ onSuccess: () => { toast.success("Asset removed from registry"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const [form, setForm] = useState({ name: "", type: "reference", version: "v1", source: "CALYVERNE concept", rightsStatus: "review_required" });
+  return <>
+    <div className="view-intro"><div><div className="eyebrow">Canon, continuity & provenance</div><h1>Asset canon</h1><p>Every asset keeps its origin, version, rights posture, and human review decision.</p></div><div className="intro-actions"><button className="ghost-button" onClick={() => setView("qa")}><ShieldCheck size={15} />Rights ledger</button><button className="brass-button" onClick={() => setShowForm(value => !value)}><Plus size={15} />Record asset</button></div></div>
+    {showForm && <div className="inline-form panel"><div className="form-head"><div><div className="eyebrow">Asset registry</div><h3>Record a new version</h3></div><button className="icon-button" onClick={() => setShowForm(false)}><X size={16} /></button></div><div className="form-grid"><label className="wide">Name<input placeholder="e.g. Orin turnaround sheet" value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} /></label><label>Type<input value={form.type} onChange={event => setForm({ ...form, type: event.target.value })} /></label><label>Version<input value={form.version} onChange={event => setForm({ ...form, version: event.target.value })} /></label><label>Source<input value={form.source} onChange={event => setForm({ ...form, source: event.target.value })} /></label><label>Rights posture<select value={form.rightsStatus} onChange={event => setForm({ ...form, rightsStatus: event.target.value })}><option value="review_required">Review required</option><option value="commercial_allowed">Commercial allowed</option><option value="personal_only">Personal only</option><option value="rejected">Rejected</option></select></label></div><div className="form-footer"><span>Unknown rights are never auto-cleared.</span><button className="brass-button" onClick={() => project && createMutation.mutate({ ...form, projectId: project.id, episodeId: episode?.id, provenanceStatus: "recorded", reviewStatus: "briefed", provider: "—", model: "—" })}>{createMutation.isPending ? <Loader2 className="spin" size={15} /> : <Save size={15} />}Record version</button></div></div>}
+    <div className="asset-summary-grid"><Metric label="Registry" value={String(data.assets.length).padStart(2, "0")} detail="tracked versions" /><Metric label="Rights review" value={String(data.assets.filter((asset: any) => asset.rightsStatus === "review_required").length).padStart(2, "0")} detail="cannot ship yet" /><Metric label="Canon locked" value={String(data.assets.filter((asset: any) => asset.reviewStatus === "approved").length).padStart(2, "0")} detail="approved references" /></div>
+    <section className="panel table-panel"><div className="table-toolbar"><div><div className="eyebrow">Asset registry / episode 01</div><h3>Reference lineage</h3></div><button className="ghost-button small"><SlidersHorizontal size={14} />Filter</button></div><div className="asset-table"><div className="asset-row asset-head"><span>Asset / version</span><span>Type</span><span>Source / provider</span><span>Rights</span><span>Review</span><span /></div>{data.assets.map((asset: any) => <div className="asset-row" key={asset.id}><div className="asset-name"><div className="asset-glyph"><Images size={14} /></div><div><strong>{asset.name}</strong><span>{asset.version} · hash {asset.promptHash || "not set"}</span></div></div><span className="muted-cell">{titleCase(asset.type)}</span><span className="muted-cell">{asset.source}<br /><small>{asset.provider || "original"}</small></span><div><StatusChip value={asset.rightsStatus} /></div><div><button className="status-button" onClick={() => updateMutation.mutate({ id: asset.id, data: { reviewStatus: asset.reviewStatus === "approved" ? "needs_revision" : "approved" } })}><StatusChip value={asset.reviewStatus} /></button></div><button className="icon-button subtle" onClick={() => deleteMutation.mutate({ id: asset.id })}><Trash2 size={14} /></button></div>)}</div></section>
+  </>;
+}
+
+function OrchestrationView({ data }: { data: any }) {
+  const utils = trpc.useUtils();
+  const jobMutation = trpc.production.queueDemoJob.useMutation({ onSuccess: () => { toast.success("Demo job queued — adapter boundary recorded"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  return <>
+    <div className="view-intro"><div><div className="eyebrow">Provider adapter layer</div><h1>Orchestration</h1><p>Route by capability, continuity, terms, and access. This workspace intentionally runs Rp0-first.</p></div><div className="demo-banner"><Sparkles size={15} /><span>DEMO MODE · No paid provider calls</span></div></div>
+    <div className="content-grid orchestration-grid"><section className="panel span-2"><SectionHeader eyebrow="Queue / deterministic control plane" title="Generation jobs" /><div className="queue-list">{data.jobs.map((job: any) => <div className="queue-row" key={job.id}><div className="queue-status"><span className="pulse-dot" />{job.status}</div><div className="queue-copy"><strong>{job.provider} <span>·</span> {job.model}</strong><span>Shot {job.shotId} · attempt {job.attempts || 0} · {shortDate(job.createdAt)}</span></div><div className="queue-label">{job.demo ? "Fixture only" : "External"}</div><button className="icon-button subtle"><MoreHorizontal size={15} /></button></div>)}{data.jobs.length === 0 && <EmptyState title="Queue is quiet" body="Queue a demo operation from a shot card to test the state machine." />}</div></section><section className="panel"><SectionHeader eyebrow="Router registry" title="Provider posture" /><div className="provider-list">{data.providers.map((provider: any) => <div className="provider-card" key={provider.id}><div className="provider-top"><div className="provider-name"><div className="provider-icon"><RadioTower size={14} /></div><strong>{provider.name}</strong></div><StatusChip value={provider.accessStatus} /></div><p>{provider.notes}</p><div className="provider-meta"><span>{provider.capability}</span><span>{provider.pricingStatus}</span></div></div>)}</div></section><section className="panel assembly-card"><SectionHeader eyebrow="Editor-independent timeline" title="Assembly manifest" /><div className="assembly-status"><div className="assembly-number">08</div><div><strong>Shots mapped</strong><span>60 sec target · captions pending</span></div><StatusChip value="blocked" /></div><div className="manifest-list">{data.shots.slice(0, 5).map((shot: any) => <div key={shot.id}><span>{shot.shotCode}</span><span>{seconds(shot.durationSeconds)}</span><span>{shot.visualMode}</span></div>)}</div><button className="ghost-button full" onClick={() => toast.info("Assembly worker is not connected; manifest remains the reproducible plan.")}><FileText size={15} />View reproducible manifest</button></section><section className="panel"><SectionHeader eyebrow="Adapter contract" title="What is connected" /><div className="contract-list"><div><CheckCircle2 size={15} /><span>capabilities()</span><b>ready</b></div><div><CheckCircle2 size={15} /><span>validateRequest()</span><b>ready</b></div><div><CheckCircle2 size={15} /><span>submitGeneration()</span><b>demo only</b></div><div><AlertTriangle size={15} /><span>retrieveResult()</span><b>not connected</b></div><div><AlertTriangle size={15} /><span>termsAndRightsStatus()</span><b>human check</b></div></div></section></div>
+    <div className="callout"><AlertTriangle size={16} /><div><strong>Do not mistake a queue record for generated media.</strong><span>Mock-studio is an internal fixture adapter. It does not call a provider, spend credits, create a video, or establish commercial rights.</span></div></div>
+  </>;
+}
+
+function QaView({ data }: { data: any }) {
+  const utils = trpc.useUtils();
+  const qaMutation = trpc.production.recordQa.useMutation({ onSuccess: () => { toast.success("QA decision recorded"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const approvalMutation = trpc.production.recordApproval.useMutation({ onSuccess: () => { toast.success("Approval gate recorded"); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const qa = data.qaReviews[0];
+  const release = data.releasePackages[0];
+  return <>
+    <div className="view-intro"><div><div className="eyebrow">Evidence-backed review</div><h1>QA & release</h1><p>Automated checks advise. Humans decide what is canon, safe, rights-cleared, and releasable.</p></div><div className="blocked-lock"><LockKeyhole size={15} />Release locked</div></div>
+    <div className="content-grid qa-grid"><section className="panel"><SectionHeader eyebrow="Episode readiness" title="Technical + creative QA" /><div className="qa-checks"><div><CheckCircle2 size={16} className="ok-icon" /><span>Shot coverage / duplicate IDs</span><StatusChip value="pass" /></div><div><CheckCircle2 size={16} className="ok-icon" /><span>Timeline duration / order</span><StatusChip value="pass" /></div><div><AlertTriangle size={16} className="warn-icon" /><span>Continuity / character drift</span><StatusChip value="needs_human" /></div><div><AlertTriangle size={16} className="warn-icon" /><span>Rights / provenance evidence</span><StatusChip value="review_required" /></div><div><CircleDashed size={16} className="muted-icon" /><span>Audio mix / subtitle timing</span><StatusChip value="not_started" /></div></div><div className="qa-note"><FileText size={15} /><span>{qa?.issues}</span></div><div className="decision-row"><span>Current decision <StatusChip value={qa?.decision ?? "needs_human"} /></span><div><button className="ghost-button small" onClick={() => qa && qaMutation.mutate({ id: qa.id, decision: "fail", issues: "Needs revision: verify S04 continuity and rights evidence." })}>Needs revision</button><button className="brass-button small" onClick={() => qa && qaMutation.mutate({ id: qa.id, decision: "pass", issues: "Human reviewer confirms current checklist." })}>Record pass</button></div></div></section><section className="panel"><SectionHeader eyebrow="Release gate matrix" title="Human approvals" /><div className="approval-list">{data.approvals.map((approval: any) => <div className="approval-row" key={approval.id}><div className={cn("approval-icon", approval.decision === "approved" && "approval-ok")}>{approval.decision === "approved" ? <Check size={14} /> : <LockKeyhole size={13} />}</div><div className="approval-copy"><strong>{titleCase(approval.gate)}</strong><span>{approval.notes}</span></div><button className="status-button" onClick={() => approvalMutation.mutate({ id: approval.id, decision: approval.decision === "approved" ? "pending" : "approved", notes: approval.decision === "approved" ? "Re-opened for review." : "Approved by human review desk." })}><StatusChip value={approval.decision} /></button></div>)}</div></section><section className="panel span-2"><SectionHeader eyebrow="Release package / not publishable" title="Checklist before release" /><div className="release-grid"><div className="release-item"><span>Master render</span><StatusChip value={release?.masterStatus ?? "blocked"} /></div><div className="release-item"><span>Thumbnail</span><StatusChip value={release?.thumbnailStatus ?? "missing"} /></div><div className="release-item"><span>Captions</span><StatusChip value={release?.captionsStatus ?? "missing"} /></div><div className="release-item"><span>Credits</span><StatusChip value={release?.creditsStatus ?? "missing"} /></div><div className="release-item"><span>Disclosure</span><StatusChip value={release?.disclosureStatus ?? "required"} /></div><div className="release-item"><span>Platform metadata</span><StatusChip value="not_started" /></div></div><div className="release-footer"><div><LockKeyhole size={15} /><span>Publishing is intentionally not connected. A human must complete the package and approve final release.</span></div><button className="ghost-button" onClick={() => toast.info("No publishing integration is connected in this Rp0 prototype.")}><Send size={15} />Review release path</button></div></section></div>
+  </>;
+}
+
+function AudienceView({ data }: { data: any }) {
+  const [showForm, setShowForm] = useState(false); const episode = data.episodes[0]; const utils = trpc.useUtils();
+  const createMutation = trpc.production.createAudiencePost.useMutation({ onSuccess: () => { toast.success("Audience experiment recorded"); setShowForm(false); utils.production.snapshot.invalidate(); }, onError: error => toast.error(error.message) });
+  const [form, setForm] = useState({ platform: "YouTube Shorts", postDate: "TBD after release gate", status: "planned", hypothesis: "" });
+  return <>
+    <div className="view-intro"><div><div className="eyebrow">Distribution tracking & feedback loop</div><h1>Audience loop</h1><p>Track release experiments only after an approved package. Metrics should answer a creative hypothesis.</p></div><button className="brass-button" onClick={() => setShowForm(value => !value)}><Plus size={15} />Plan experiment</button></div>
+    {showForm && <div className="inline-form panel"><div className="form-head"><div><div className="eyebrow">Audience experiment</div><h3>Write the hypothesis first</h3></div><button className="icon-button" onClick={() => setShowForm(false)}><X size={16} /></button></div><div className="form-grid"><label>Platform<input value={form.platform} onChange={event => setForm({ ...form, platform: event.target.value })} /></label><label>Post date<input value={form.postDate} onChange={event => setForm({ ...form, postDate: event.target.value })} /></label><label className="wide">Hypothesis<textarea placeholder="What do we expect to learn?" value={form.hypothesis} onChange={event => setForm({ ...form, hypothesis: event.target.value })} /></label></div><div className="form-footer"><span>Analytics are blank until a release is human-approved.</span><button className="brass-button" onClick={() => episode && createMutation.mutate({ ...form, episodeId: episode.id })}><Save size={15} />Record plan</button></div></div>}
+    <div className="metric-grid audience-metrics"><Metric label="Release status" value="Blocked" detail="human gate not cleared" /><Metric label="Experiments" value={String(data.audiencePosts.length).padStart(2, "0")} detail="planned distribution posts" /><Metric label="Signal quality" value="—" detail="no claims before release" /></div>
+    <section className="panel table-panel"><div className="table-toolbar"><div><div className="eyebrow">Audience-post tracker</div><h3>One post, one question</h3></div><div className="privacy-note"><LockKeyhole size={13} />No platform integrations connected</div></div><div className="audience-table"><div className="audience-row audience-head"><span>Platform / timing</span><span>Hypothesis</span><span>Status</span><span>Views</span><span>Retention</span><span>CTR</span></div>{data.audiencePosts.map((post: any) => <div className="audience-row" key={post.id}><div><strong>{post.platform}</strong><span>{post.postDate}</span></div><p>{post.hypothesis}</p><StatusChip value={post.status} /><span className="metric-cell">{post.views || "—"}</span><span className="metric-cell">{post.retention ? `${post.retention}%` : "—"}</span><span className="metric-cell">{post.ctr ? `${post.ctr}%` : "—"}</span></div>)}</div></section>
+  </>;
+}
+
+export default function Home() {
+  const [view, setView] = useState<View>("overview"); const [mobileNav, setMobileNav] = useState(false);
+  const snapshot = trpc.production.snapshot.useQuery(undefined, { retry: 1 });
+  const data = snapshot.data;
+  const active = navItems.find(item => item.id === view);
+  const currentSubtitle = useMemo(() => view === "overview" ? "Pilot workspace / Episode 01" : active?.label ?? "Production hub", [active?.label, view]);
+  if (snapshot.isLoading || !data) return <div className="loading-screen"><div className="brand-lockup"><span className="brand-lantern"><CircleDot size={16} /></span><span>CALYVERNE</span></div><Loader2 className="spin" size={22} /><p>Loading production memory…</p></div>;
+  if (snapshot.isError) return <div className="loading-screen"><AlertTriangle size={24} /><h2>Production memory unavailable</h2><p>{snapshot.error.message}</p><button className="brass-button" onClick={() => snapshot.refetch()}><RefreshCw size={15} />Retry</button></div>;
+  return <div className="app-shell">
+    <aside className={cn("sidebar", mobileNav && "sidebar-open")}><div className="brand-lockup"><span className="brand-lantern"><CircleDot size={16} /></span><span>CALYVERNE</span></div><div className="brand-sub">Production OS <span>0.1</span></div><div className="project-switcher"><div className="project-avatar">LL</div><div><strong>The Last Lightkeeper</strong><span>Season 01 · pilot</span></div><ChevronRight size={14} /></div><div className="sidebar-label">Workspace</div><nav>{navItems.map(item => <button key={item.id} className={cn("nav-item", view === item.id && "nav-active")} onClick={() => { setView(item.id); setMobileNav(false); }}><item.icon size={16} /><span>{item.label}</span>{item.meta && <em>{item.meta}</em>}</button>)}</nav><div className="sidebar-spacer" /><div className="sidebar-status"><div className="status-line"><span className="pulse-dot" />Local control plane</div><p>Rp0-first · human release gates on</p></div><div className="user-strip"><div className="user-avatar">E</div><div><strong>Elfares</strong><span>Creative operator</span></div><MoreHorizontal size={15} /></div></aside>
+    <main className="main-canvas"><header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(value => !value)}><Menu size={18} /></button><div><div className="eyebrow">CALYVERNE / {currentSubtitle}</div><div className="breadcrumb"><span>THE LAST LIGHTKEEPER</span><ChevronRight size={13} /><b>{view === "overview" ? "Control room" : active?.label}</b></div></div><div className="topbar-actions"><span className="sync-status"><span className="pulse-dot" />Database synced</span><button className="icon-button"><BellIcon /></button><button className="avatar-button">E</button></div></header><div className="page-content">{view === "overview" && <Overview data={data} setView={setView} onRefresh={() => snapshot.refetch()} />}{view === "shots" && <ShotsView data={data} setView={setView} invalidate={() => snapshot.refetch()} />}{view === "assets" && <AssetsView data={data} setView={setView} />}{view === "orchestration" && <OrchestrationView data={data} />}{view === "qa" && <QaView data={data} />}{view === "audience" && <AudienceView data={data} />}</div><footer className="app-footer"><span>CALYVERNE Production OS · internal prototype</span><span><Archive size={13} />Nothing publishes without explicit human approval.</span></footer></main>
+  </div>;
+}
+
+function BellIcon() { return <span className="bell-icon"><CircleDot size={15} /><i /></span>; }
