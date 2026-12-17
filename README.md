@@ -43,6 +43,8 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [21 — 30-Day Build, Publish & Review Sprint](docs/21-30-day-build-publish-and-review-sprint.md)
 - [22 — Platform Policy & AI Disclosure Checklist](docs/22-platform-policy-and-ai-disclosure-checklist.md)
 - [23 — Project Management, Data Hygiene & Secret Handling](docs/23-project-management-and-secret-handling.md)
+- [24 — Season Zero Pilot Batch Scripts](docs/24-season-zero-pilot-batch-scripts.md)
+- [25 — Visual Asset Briefs & Original Creation Guidance](docs/25-visual-asset-briefs-and-original-generation-guidance.md)
 - [Templates](docs/templates/)
 
 ### Current working property
