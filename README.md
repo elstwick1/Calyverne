@@ -34,7 +34,19 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [12 — Website & Digital Presence Blueprint](docs/12-calyverne-website-blueprint.md)
 - [13 — Brand Identity & Creative System](docs/13-brand-identity-and-creative-system.md)
 - [14 — Instagram Reference Benchmark](docs/14-instagram-reference-benchmark.md)
+- [15 — First Original IP Series Bible: The Last Lightkeeper](docs/15-first-original-ip-series-bible.md)
+- [16 — Pilot Script & Storyboard](docs/16-pilot-script-and-storyboard.md)
+- [17 — Character, World & Asset Production System](docs/17-character-world-asset-production-system.md)
+- [18 — Production Technical Stack & Pipeline](docs/18-production-tech-stack-and-pipeline.md)
+- [19 — Audience Launch & Content Engine](docs/19-audience-launch-and-content-engine.md)
+- [20 — Monetization, IP Value & Partnerships](docs/20-monetization-ip-value-and-partnerships.md)
+- [21 — 30-Day Build, Publish & Review Sprint](docs/21-30-day-build-publish-and-review-sprint.md)
+- [22 — Platform Policy & AI Disclosure Checklist](docs/22-platform-policy-and-ai-disclosure-checklist.md)
+- [23 — Project Management, Data Hygiene & Secret Handling](docs/23-project-management-and-secret-handling.md)
 - [Templates](docs/templates/)
+
+### Current working property
+**THE LAST LIGHTKEEPER** is the first original animated micro-series concept in internal development. It is a provisional title and creative prototype—not a legally cleared brand, registered IP, completed production or approved public launch. The pilot script and season outline are documented; actual art, animatic, finished episode, rights audit and audience validation remain production tasks.
 
 ### Important status
 The CALYVERNE name is locked as a brand decision in venture planning. This repository does not represent trademark registration, domain acquisition, formal copyright recordation, legal clearance, or a guarantee that every proposed asset is protectable. No such filings or purchases are authorized by this repository.
@@ -42,4 +54,4 @@ The CALYVERNE name is locked as a brand decision in venture planning. This repos
 The LiorPozin.com reference is used only to analyze broad strategic and UX patterns. CALYVERNE's identity, copy, layout, artwork, and creative expression must be independently developed.
 
 ### Start here
-Read the venture strategy, brand platform, business model, and rights governance before creating or publishing content. Then use the website blueprint and creative system for the brand's public digital presence.
+Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy and project hygiene. Do not publish until rights, platform policy, quality and release approval gates pass.
