@@ -45,6 +45,7 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [23 — Project Management, Data Hygiene & Secret Handling](docs/23-project-management-and-secret-handling.md)
 - [24 — Season Zero Pilot Batch Scripts](docs/24-season-zero-pilot-batch-scripts.md)
 - [25 — Visual Asset Briefs & Original Creation Guidance](docs/25-visual-asset-briefs-and-original-generation-guidance.md)
+- [26 — Full AI Video Production OS Build Specification](docs/26-full-ai-video-production-os-build-spec.md)
 - [Templates](docs/templates/)
 
 ### Current working property
