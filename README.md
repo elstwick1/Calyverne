@@ -33,6 +33,7 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [11 — Reference Site Analysis: LiorPozin.com (inspiration only)](docs/11-reference-site-analysis-liorpozin.md)
 - [12 — Website & Digital Presence Blueprint](docs/12-calyverne-website-blueprint.md)
 - [13 — Brand Identity & Creative System](docs/13-brand-identity-and-creative-system.md)
+- [14 — Instagram Reference Benchmark](docs/14-instagram-reference-benchmark.md)
 - [Templates](docs/templates/)
 
 ### Important status
