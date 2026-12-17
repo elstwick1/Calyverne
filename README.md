@@ -46,6 +46,8 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [24 — Season Zero Pilot Batch Scripts](docs/24-season-zero-pilot-batch-scripts.md)
 - [25 — Visual Asset Briefs & Original Creation Guidance](docs/25-visual-asset-briefs-and-original-generation-guidance.md)
 - [26 — Full AI Video Production OS Build Specification](docs/26-full-ai-video-production-os-build-spec.md)
+- [27 — Production Bottleneck Audit & Rp0-First Stack](docs/27-production-bottleneck-audit-and-rp0-stack.md)
+- [28 — Production OS Full System Blueprint & Implementation Contract](docs/28-production-os-full-system-blueprint.md)
 - [Templates](docs/templates/)
 
 ### Current working property
@@ -57,4 +59,4 @@ The CALYVERNE name is locked as a brand decision in venture planning. This repos
 The LiorPozin.com reference is used only to analyze broad strategic and UX patterns. CALYVERNE's identity, copy, layout, artwork, and creative expression must be independently developed.
 
 ### Start here
-Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy and project hygiene. Do not publish until rights, platform policy, quality and release approval gates pass.
+Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy and project hygiene. Docs 26–28 define the Production OS architecture, bottlenecks, implementation contract and Rp0 operating rules. Do not publish until rights, platform policy, quality and release approval gates pass.
