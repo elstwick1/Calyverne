@@ -50,6 +50,7 @@ This is intended to become a scalable media/IP company—not merely a YouTube ch
 - [28 — Production OS Full System Blueprint & Implementation Contract](docs/28-production-os-full-system-blueprint.md)
 - [29 — Rp0 Provider Audit & Build Stack Decision](docs/29-rp0-provider-audit-and-build-stack-decision.md)
 - [30 — Agnes AI Video & Audio Provider Decision](docs/30-agnes-ai-video-and-audio-provider-decision.md)
+- [31 — Full-Stack App, API & Provider Integration Contract](docs/31-full-stack-app-api-and-provider-integration-contract.md)
 - [Templates](docs/templates/)
 
 ### Current working property
@@ -61,4 +62,4 @@ The CALYVERNE name is locked as a brand decision in venture planning. This repos
 The LiorPozin.com reference is used only to analyze broad strategic and UX patterns. CALYVERNE's identity, copy, layout, artwork, and creative expression must be independently developed.
 
 ### Start here
-Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy and project hygiene. Docs 26–30 define the Production OS architecture, bottlenecks, implementation contract, Rp0 stack decision, and Agnes video/audio provider gate. Do not publish until rights, platform policy, quality and release approval gates pass.
+Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy and project hygiene. Docs 26–31 define the Production OS architecture, bottlenecks, implementation contract, Rp0 stack decision, Agnes video/audio provider gate, and consolidated full-stack app/API/provider integration contract. Doc31 is a build handoff—not evidence of a deployed app or live API integration. Do not publish until rights, platform policy, quality and release approval gates pass.
