@@ -114,6 +114,7 @@ The UI shows mutation errors through toast feedback, keeps rejected/failed work 
 - [30 — Agnes AI Video & Audio Provider Decision](docs/30-agnes-ai-video-and-audio-provider-decision.md)
 - [31 — Full-Stack App, API & Provider Integration Contract](docs/31-full-stack-app-api-and-provider-integration-contract.md)
 - [32 — Venture Business Strategy & Full Production Workflow](docs/32-venture-business-strategy-and-full-production-workflow.md)
+- [33 — Repository Implementation Audit & Genspark Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
 - [Templates](docs/templates/)
 
 ## Current working property
