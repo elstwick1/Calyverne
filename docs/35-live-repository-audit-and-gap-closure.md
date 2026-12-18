@@ -83,4 +83,4 @@ LangGraph/LangChain is not justified for the present fixed, review-gated pipelin
 
 ## Delivery status
 
-This file and code changes are present only in the local archive snapshot workspace. The public remote remains at `3f16c993c5dfd89592dddd0cb1b23465a3567adf`; no commit was created on the remote and no push/deployment occurred. The repo's GitHub connector is not enabled for this session, so the mandatory authenticated push remains blocked. Final local verification: type-check passed; 8 test files/120 tests passed; production build passed with the Vite warning documented above.
+Changes in this audit were committed and pushed to the existing `main` branch. The final remote HEAD is `29417805aa0b4e7a812a397ba0cdee8752799f41` (`fix: enforce owner-only production access and document audit`); the commit parent is the audited baseline `3f16c993c5dfd89592dddd0cb1b23465a3567adf`. The working tree was clean immediately after push. No deployment occurred. Final verification: type-check passed; 8 test files/120 tests passed; production build passed with the Vite warning documented above.

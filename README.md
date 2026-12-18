@@ -116,10 +116,9 @@ The current implementation status and exact verification results are recorded in
 - [30 — Agnes AI Video & Audio Provider Decision](docs/30-agnes-ai-video-and-audio-provider-decision.md)
 - [31 — Full-Stack App, API & Provider Integration Contract](docs/31-full-stack-app-api-and-provider-integration-contract.md)
 - [32 — Venture Business Strategy & Full Production Workflow](docs/32-venture-business-strategy-and-full-production-workflow.md)
-- [33 — Repository Implementation Audit & Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
+- [33 — Repository Implementation Audit & Genspark Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
 - [34 — Primary Execution Update](docs/34-primary-execution-update.md)
 - [35 — Live Repository Audit & Gap-Closure Record](docs/35-live-repository-audit-and-gap-closure.md)
-- [33 — Repository Implementation Audit & Genspark Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
 - [Templates](docs/templates/)
 
 ## Current working property
