@@ -1,7 +1,7 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import type { ProviderMode } from "@shared/production-contract";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -87,17 +87,17 @@ export const appRouter = router({
     }),
   }),
   production: router({
-    snapshot: protectedProcedure.query(() => getProductionSnapshot()),
-    createProject: protectedProcedure.input(projectInput).mutation(({ input }) => createProject(input)),
-    updateProject: protectedProcedure.input(z.object({ id: z.number().int().positive(), data: projectInput.partial() })).mutation(({ input }) => updateProject(input.id, input.data)),
-    deleteProject: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteProject(input.id)),
-    createEpisode: protectedProcedure.input(episodeInput).mutation(({ input }) => createEpisode(input)),
-    updateEpisode: protectedProcedure.input(z.object({ id: z.number().int().positive(), data: episodeInput.partial() })).mutation(({ input }) => updateEpisode(input.id, input.data)),
-    deleteEpisode: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteEpisode(input.id)),
-    createShot: protectedProcedure.input(shotInput).mutation(({ input }) => createShot(input)),
-    updateShot: protectedProcedure.input(z.object({ id: z.number().int().positive(), data: shotInput.partial() })).mutation(({ input }) => updateShot(input.id, input.data)),
-    deleteShot: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteShot(input.id)),
-    updateShotStatus: protectedProcedure.input(z.object({ id: z.number().int().positive(), status: z.string(), reviewNotes: z.string().optional() })).mutation(async ({ input }) => {
+    snapshot: adminProcedure.query(() => getProductionSnapshot()),
+    createProject: adminProcedure.input(projectInput).mutation(({ input }) => createProject(input)),
+    updateProject: adminProcedure.input(z.object({ id: z.number().int().positive(), data: projectInput.partial() })).mutation(({ input }) => updateProject(input.id, input.data)),
+    deleteProject: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteProject(input.id)),
+    createEpisode: adminProcedure.input(episodeInput).mutation(({ input }) => createEpisode(input)),
+    updateEpisode: adminProcedure.input(z.object({ id: z.number().int().positive(), data: episodeInput.partial() })).mutation(({ input }) => updateEpisode(input.id, input.data)),
+    deleteEpisode: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteEpisode(input.id)),
+    createShot: adminProcedure.input(shotInput).mutation(({ input }) => createShot(input)),
+    updateShot: adminProcedure.input(z.object({ id: z.number().int().positive(), data: shotInput.partial() })).mutation(({ input }) => updateShot(input.id, input.data)),
+    deleteShot: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteShot(input.id)),
+    updateShotStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.string(), reviewNotes: z.string().optional() })).mutation(async ({ input }) => {
       try {
         return await updateShotStatus(input.id, input.status, input.reviewNotes);
       } catch (error) {
@@ -105,13 +105,13 @@ export const appRouter = router({
         throw new TRPCError({ code: message === "Shot not found" ? "NOT_FOUND" : "BAD_REQUEST", message });
       }
     }),
-    createAsset: protectedProcedure.input(assetInput).mutation(({ input }) => createAsset(input)),
-    updateAsset: protectedProcedure.input(z.object({ id: z.number().int().positive(), data: assetInput.partial() })).mutation(({ input }) => updateAsset(input.id, input.data)),
-    deleteAsset: protectedProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteAsset(input.id)),
-    queueDemoJob: protectedProcedure.input(z.object({ shotId: z.number().int().positive(), mode: z.enum(["mock", "manual", "live"]).default("mock"), idempotencyKey: z.string().min(8).max(160).optional() })).mutation(({ input }) => createDemoJob(input.shotId, input.mode as ProviderMode, input.idempotencyKey)),
-    recordApproval: protectedProcedure.input(z.object({ id: z.number().int().positive(), decision: z.enum(["pending", "approved", "rejected", "blocked"]), notes: z.string().optional() })).mutation(({ input }) => recordApproval(input.id, input.decision, input.notes)),
-    recordQa: protectedProcedure.input(z.object({ id: z.number().int().positive(), decision: z.enum(["needs_human", "pass", "fail"]), issues: z.string().optional() })).mutation(({ input }) => recordQa(input.id, input.decision, input.issues)),
-    createAudiencePost: protectedProcedure.input(z.object({ episodeId: z.number().int().positive(), platform: z.string().min(2), postDate: z.string().min(2), status: z.string().min(2), hypothesis: z.string().min(5) })).mutation(({ input }) => createAudiencePost(input)),
+    createAsset: adminProcedure.input(assetInput).mutation(({ input }) => createAsset(input)),
+    updateAsset: adminProcedure.input(z.object({ id: z.number().int().positive(), data: assetInput.partial() })).mutation(({ input }) => updateAsset(input.id, input.data)),
+    deleteAsset: adminProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ input }) => deleteAsset(input.id)),
+    queueDemoJob: adminProcedure.input(z.object({ shotId: z.number().int().positive(), mode: z.enum(["mock", "manual", "live"]).default("mock"), idempotencyKey: z.string().min(8).max(160).optional() })).mutation(({ input }) => createDemoJob(input.shotId, input.mode as ProviderMode, input.idempotencyKey)),
+    recordApproval: adminProcedure.input(z.object({ id: z.number().int().positive(), decision: z.enum(["pending", "approved", "rejected", "blocked"]), notes: z.string().optional() })).mutation(({ input }) => recordApproval(input.id, input.decision, input.notes)),
+    recordQa: adminProcedure.input(z.object({ id: z.number().int().positive(), decision: z.enum(["needs_human", "pass", "fail"]), issues: z.string().optional() })).mutation(({ input }) => recordQa(input.id, input.decision, input.issues)),
+    createAudiencePost: adminProcedure.input(z.object({ episodeId: z.number().int().positive(), platform: z.string().min(2), postDate: z.string().min(2), status: z.string().min(2), hypothesis: z.string().min(5) })).mutation(({ input }) => createAudiencePost(input)),
   }),
 });
 

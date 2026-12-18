@@ -116,6 +116,9 @@ The current implementation status and exact verification results are recorded in
 - [30 — Agnes AI Video & Audio Provider Decision](docs/30-agnes-ai-video-and-audio-provider-decision.md)
 - [31 — Full-Stack App, API & Provider Integration Contract](docs/31-full-stack-app-api-and-provider-integration-contract.md)
 - [32 — Venture Business Strategy & Full Production Workflow](docs/32-venture-business-strategy-and-full-production-workflow.md)
+- [33 — Repository Implementation Audit & Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
+- [34 — Primary Execution Update](docs/34-primary-execution-update.md)
+- [35 — Live Repository Audit & Gap-Closure Record](docs/35-live-repository-audit-and-gap-closure.md)
 - [33 — Repository Implementation Audit & Genspark Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
 - [Templates](docs/templates/)
 
@@ -133,4 +136,4 @@ See `requirements.md` for the product contract and `architecture.md` for the edi
 
 ## Start here
 
-Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy, and project hygiene. Docs 26–31 define the Production OS architecture, bottlenecks, implementation contract, Rp0 stack decision, Agnes video/audio provider gate, and full-stack app/API/provider integration. Doc32 defines CALYVERNE's venture positioning, business model, customer/audience distinction, complete production workflow and asset scope, operating model, monetization gates, and staged execution. These docs and the application are strategy/build handoffs—not evidence of a deployed app, live API integration, market validation, or revenue. Do not publish until rights, platform policy, quality, and release approval gates pass.
+Read docs 01–05 for strategy and rights. For the first IP, start with docs 15–18, then use docs 19–23 for audience, monetization, execution, policy, and project hygiene. Docs 26–31 define the Production OS architecture, bottlenecks, implementation contract, Rp0 stack decision, Agnes video/audio provider gate, and full-stack app/API/provider integration. Doc32 defines CALYVERNE's venture positioning, business model, customer/audience distinction, complete production workflow and asset scope, operating model, monetization gates, and staged execution. Docs 33–35 document repository audits, execution status and verified gaps. These docs and the application are strategy/build handoffs—not evidence of a deployed app, live API integration, market validation, or revenue. Do not publish until rights, platform policy, quality, and release approval gates pass.

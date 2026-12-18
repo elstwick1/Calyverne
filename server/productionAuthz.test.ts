@@ -15,4 +15,25 @@ describe("production router authorization", () => {
     const caller = appRouter.createCaller({ user: null, req: {} as never, res: {} as never });
     await expect(caller.production.snapshot()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
+
+  it("rejects an authenticated non-admin before accessing production data", async () => {
+    const { appRouter } = await import("./routers");
+    const caller = appRouter.createCaller({
+      user: {
+        id: 42,
+        openId: "member-42",
+        name: "Team member",
+        email: "member@example.test",
+        loginMethod: "oauth",
+        teamRole: "member",
+        role: "user",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        lastSignedIn: new Date(),
+      },
+      req: {} as never,
+      res: {} as never,
+    });
+    await expect(caller.production.snapshot()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
 });
