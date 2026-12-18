@@ -31,6 +31,11 @@ pnpm test        # Vitest suite
 pnpm build       # Vite frontend + Express bundle
 pnpm start       # Serve production build
 pnpm db:push     # Generate/apply Drizzle migration after intentional schema changes
+pnpm worker:types # Generate Cloudflare binding types from wrangler.toml
+pnpm worker:check # Type-check the Cloudflare Worker path
+pnpm worker:migrate:local # Apply D1 migrations to Wrangler's local database only
+pnpm worker:dev   # Run local Worker development server
+pnpm worker:build # Wrangler bundle/dry-run only; does not deploy
 ```
 
 The Webdev runtime uses port `3000` by default and exposes an unauthenticated `/api/health` readiness endpoint. The managed database connection is supplied at runtime; never commit `.env`, API keys, cookies, private contracts, or provider credentials.
@@ -43,6 +48,21 @@ The Webdev runtime uses port `3000` by default and exposes an unauthenticated `/
 - **Provider layer:** `providerRegistry` stores capability/access/pricing/rights posture, while `generationJobs` stores auditable requests, modes (`mock`, `manual`, `live`), and idempotent retries. Provider-neutral contracts live in `server/providerAdapters.ts` and `shared/production-contract.ts`; `mock-studio` is a deterministic fixture adapter only.
 - **Assembly boundary:** ordered shot records form a provider/editor-independent manifest. FFmpeg/render workers are not connected in this prototype, so assembly is represented as a reproducible plan and remains blocked.
 - **Security and human review:** Production snapshot reads and mutations are protected by the server-side authenticated tRPC boundary. QA decisions, rights records, approvals, and release package gates are explicit rows. No auto-publish path exists.
+
+### Selected target stack — Worker foundation (local/non-production)
+
+The venture's selected target is Cloudflare Workers + D1 + R2 + Cloudflare Workflows, Clerk for server-verified identity and workspace/project RBAC, and LangGraph + LangChain for the policy/tool workflow. A separate implementation slice now exists under `worker/` with D1 migrations in `migrations/d1/`, and R2/Workflow bindings in `wrangler.toml`. The Worker verifies Clerk session JWTs server-side, fails closed without the pinned JWT key/authorized-party allowlist, applies workspace/project roles, validates manual media intake, and runs a rights-review graph with human approval checkpoints.
+
+**This is not a production migration or deployment.** The new Worker path has been type-checked and its D1 migration was applied only to Wrangler's local database. No Cloudflare account resources, Clerk credentials, domains, billing, provider calls, production writes or deployments are configured. Existing React/Express/MySQL remains the current application/data path; no dual writes or production D1 cutover has occurred. See [docs/36 — Target Stack Compliance & Gap Closure](docs/36-target-stack-compliance-and-gap-closure.md) for evidence, rollback and remaining blockers.
+
+```bash
+pnpm worker:types
+pnpm worker:check
+pnpm worker:migrate:local
+pnpm worker:dev
+```
+
+Do not use `wrangler deploy` or `--remote` migrations until the owner has verified free-tier eligibility, account resources, backup/restore and explicit cutover approval. Do not commit `.dev.vars` or secret keys.
 
 ### Data model
 
@@ -70,7 +90,7 @@ The UI shows mutation errors through toast feedback, keeps rejected/failed work 
 - Release remains locked until a human reviews creative quality, continuity, rights/provenance, captions, credits, disclosure, and the final master.
 - Analytics fields remain blank until an approved release exists. No platform metrics are fabricated.
 
-The current implementation status and exact verification results are recorded in [docs/34 — Primary Execution Update](docs/34-primary-execution-update.md). The MVP deliberately keeps MySQL as its single source of truth; Cloudflare Workers/Workflows/D1/R2 are a phased portability target, not a second partially deployed runtime.
+The current implementation status and exact verification results are recorded in [docs/36 — Target Stack Compliance & Gap Closure](docs/36-target-stack-compliance-and-gap-closure.md), which supersedes the previous MySQL-only target decision in docs/35 while preserving the safety rule that no production data is moved without an approved backup and cutover. A Genspark-ready handoff, with direct-access limitations stated, is in [docs/37 — Genspark Execution Brief](docs/37-genspark-execution-brief.md).
 
 ## Strategic pillars
 
@@ -118,7 +138,9 @@ The current implementation status and exact verification results are recorded in
 - [32 — Venture Business Strategy & Full Production Workflow](docs/32-venture-business-strategy-and-full-production-workflow.md)
 - [33 — Repository Implementation Audit & Genspark Execution Handoff](docs/33-repository-implementation-audit-and-genspark-execution-handoff.md)
 - [34 — Primary Execution Update](docs/34-primary-execution-update.md)
-- [35 — Live Repository Audit & Gap-Closure Record](docs/35-live-repository-audit-and-gap-closure.md)
+- [35 — Live Repository Audit & Gap Closure Record](docs/35-live-repository-audit-and-gap-closure.md)
+- [36 — Target Stack Compliance & Gap Closure](docs/36-target-stack-compliance-and-gap-closure.md)
+- [37 — Genspark Execution Brief](docs/37-genspark-execution-brief.md)
 - [Templates](docs/templates/)
 
 ## Current working property

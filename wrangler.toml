@@ -1,0 +1,30 @@
+name = "calyverne-worker"
+main = "worker/src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_ENV = "local"
+MAX_UPLOAD_BYTES = "20971520"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "calyverne-local"
+database_id = "local-d1-not-for-deploy"
+migrations_dir = "migrations/d1"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "calyverne-local-media"
+
+[[workflows]]
+binding = "PIPELINE"
+name = "calyverne-pipeline"
+class_name = "CalyvernePipeline"
+
+[dev]
+port = 8787
+local_protocol = "http"
+
+# No secrets, remote IDs, deployment target, routes, or custom domains are declared.
+# Use `wrangler dev --local`; a remote deploy/account connection is intentionally not set up.

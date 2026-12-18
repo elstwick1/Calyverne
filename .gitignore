@@ -13,6 +13,11 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+.dev.vars
+.dev.vars.*
+.wrangler/
+.wrangler-build/
+worker-configuration.d.ts
 
 # IDE and editor files
 .vscode/
