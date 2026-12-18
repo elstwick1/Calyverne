@@ -40,9 +40,9 @@ The Webdev runtime uses port `3000` by default and exposes an unauthenticated `/
 - **Frontend:** React + TypeScript, Wouter, Tailwind v4, Lucide, tRPC React Query.
 - **Control plane:** Express + tRPC. Production operations live in `server/db.ts` and `server/routers.ts`.
 - **Persistence:** Drizzle ORM over managed MySQL. Metadata and workflow state live in the database; media blobs do not.
-- **Provider layer:** `providerRegistry` stores capability/access/pricing/rights posture, while `generationJobs` stores auditable requests and retries. `mock-studio` is a deterministic fixture adapter only.
+- **Provider layer:** `providerRegistry` stores capability/access/pricing/rights posture, while `generationJobs` stores auditable requests, modes (`mock`, `manual`, `live`), and idempotent retries. Provider-neutral contracts live in `server/providerAdapters.ts` and `shared/production-contract.ts`; `mock-studio` is a deterministic fixture adapter only.
 - **Assembly boundary:** ordered shot records form a provider/editor-independent manifest. FFmpeg/render workers are not connected in this prototype, so assembly is represented as a reproducible plan and remains blocked.
-- **Human review:** QA decisions, rights records, approvals, and release package gates are explicit rows. No auto-publish path exists.
+- **Security and human review:** Production snapshot reads and mutations are protected by the server-side authenticated tRPC boundary. QA decisions, rights records, approvals, and release package gates are explicit rows. No auto-publish path exists.
 
 ### Data model
 
@@ -69,6 +69,8 @@ The UI shows mutation errors through toast feedback, keeps rejected/failed work 
 - No paid API, subscription, credit, domain, publishing integration, or paid resource is configured.
 - Release remains locked until a human reviews creative quality, continuity, rights/provenance, captions, credits, disclosure, and the final master.
 - Analytics fields remain blank until an approved release exists. No platform metrics are fabricated.
+
+The current implementation status and exact verification results are recorded in [docs/34 — Primary Execution Update](docs/34-primary-execution-update.md). The MVP deliberately keeps MySQL as its single source of truth; Cloudflare Workers/Workflows/D1/R2 are a phased portability target, not a second partially deployed runtime.
 
 ## Strategic pillars
 

@@ -21,6 +21,8 @@ import {
   type InsertShot,
   type InsertUser,
 } from "../drizzle/schema";
+import { canTransition, type ProviderMode } from "@shared/production-contract";
+import { manualImportProvider, mockStudioProvider, unverifiedLiveProvider } from "./providerAdapters";
 import { ENV } from './_core/env';
 
 // The managed database closes a connection after about 340 seconds without
@@ -376,26 +378,26 @@ export async function createAsset(input: InsertAsset) { const db = await ensureS
 export async function updateAsset(id: number, input: Partial<InsertAsset>) { const db = await ensureSeeded(); await db.update(assets).set(input).where(eq(assets.id, id)); return { id }; }
 export async function deleteAsset(id: number) { const db = await ensureSeeded(); await db.delete(assets).where(eq(assets.id, id)); return { id }; }
 
-const shotTransitions: Record<string, string[]> = {
-  planned: ["prompt_ready", "blocked"], prompt_ready: ["reference_ready", "needs_revision", "blocked"], reference_ready: ["generation_queued", "needs_revision"], generation_queued: ["generating", "failed"], generating: ["generated", "failed"], generated: ["technical_check", "needs_revision"], technical_check: ["creative_review", "qa_fail"], creative_review: ["approved", "needs_revision", "rejected", "rights_hold"], approved: ["assembly_ready"], assembly_ready: ["assembled"], assembled: ["final_review", "needs_revision"], final_review: ["released", "needs_revision"], needs_revision: ["prompt_ready", "reference_ready", "rejected"], failed: ["generation_queued", "rejected"], blocked: ["planned", "prompt_ready"], rights_hold: ["creative_review", "rejected"], rejected: ["planned"], released: [],
-};
-
 export async function updateShotStatus(id: number, nextStatus: string, reviewNotes?: string) {
   const db = await ensureSeeded();
   const current = await db.select({ status: shots.status }).from(shots).where(eq(shots.id, id)).limit(1);
   if (!current[0]) throw new Error("Shot not found");
-  if (!shotTransitions[current[0].status]?.includes(nextStatus)) throw new Error(`Invalid transition: ${current[0].status} → ${nextStatus}`);
+  if (!canTransition(current[0].status, nextStatus)) throw new Error(`Invalid transition: ${current[0].status} → ${nextStatus}`);
   await db.update(shots).set({ status: nextStatus, reviewNotes }).where(eq(shots.id, id));
   return { id, status: nextStatus };
 }
 
-export async function createDemoJob(shotId: number) {
+export async function createDemoJob(shotId: number, mode: ProviderMode = "mock", idempotencyKey = `shot-${shotId}-${mode}`) {
   const db = await ensureSeeded();
   const current = await db.select().from(shots).where(eq(shots.id, shotId)).limit(1);
   if (!current[0]) throw new Error("Shot not found");
-  const result = await db.insert(generationJobs).values({ shotId, provider: "mock-studio", model: "fixture-v1", requestJson: JSON.stringify({ shotId, purpose: "demo queue only", prompt: current[0].prompt }), status: "queued_demo", demo: 1 });
+  const existing = await db.select().from(generationJobs).where(eq(generationJobs.shotId, shotId)).orderBy(desc(generationJobs.createdAt)).limit(20);
+  const duplicate = existing.find(job => JSON.parse(job.requestJson).idempotencyKey === idempotencyKey);
+  if (duplicate) return { id: duplicate.id, status: duplicate.status, demo: duplicate.demo === 1, deduplicated: true };
+  const provider = mode === "manual" ? manualImportProvider : mode === "live" ? unverifiedLiveProvider : mockStudioProvider;
+  const result = await db.insert(generationJobs).values({ shotId, provider: provider.id, model: mode === "mock" ? "fixture-v1" : mode === "manual" ? "operator-supplied" : "disabled", requestJson: JSON.stringify({ shotId, mode, idempotencyKey, purpose: mode === "mock" ? "fixture queue only" : `${mode} adapter boundary`, prompt: current[0].prompt }), status: mode === "live" ? "blocked_unverified" : mode === "manual" ? "manual_pending" : "queued_demo", demo: mode === "mock" ? 1 : 0 });
   if (["planned", "prompt_ready", "reference_ready"].includes(current[0].status)) await db.update(shots).set({ status: "generation_queued" }).where(eq(shots.id, shotId));
-  return { id: insertedId(result), status: "queued_demo", demo: true };
+  return { id: insertedId(result), status: mode === "live" ? "blocked_unverified" : mode === "manual" ? "manual_pending" : "queued_demo", mode, demo: mode === "mock", mediaCreated: false };
 }
 
 export async function recordApproval(id: number, decision: string, notes?: string) { const db = await ensureSeeded(); await db.update(approvals).set({ decision, notes, decidedAt: new Date() }).where(eq(approvals.id, id)); return { id, decision }; }
